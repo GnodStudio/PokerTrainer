@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Texas Hold'em Trainer | 德州扑克训练营</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f0d;
+      --surface: #141916;
+      --surface-2: #1c211e;
+      --border: rgba(255,255,255,0.06);
+      --text: #f2f0eb;
+      --text-muted: #8a918a;
+      --accent: #2d9f5f;
+      --accent-2: #c9a84c;
+      --accent-3: #4a8ec9;
+      
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      
+      --space-xs: 0.5rem;
+      --space-sm: 1rem;
+      --space-md: 1.5rem;
+      --space-lg: 2.5rem;
+      --space-xl: 4rem;
+      --space-2xl: 6rem;
+      --space-3xl: 10rem;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: flex;
+      gap: 2px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+    .lang-btn.active {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+    .lang-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* Content visibility */
+    .lang-content { display: none; }
+    .lang-content.active { display: block; }
+    .lang-content-inline { display: none; }
+    .lang-content-inline.active { display: inline; }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: var(--space-sm) var(--space-md);
+      background: rgba(12,15,13,0.85);
+      backdrop-filter: blur(20px) saturate(1.2);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.02em;
+    }
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--space-3xl) + 60px) var(--space-md) var(--space-2xl);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 40%, rgba(45,159,95,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 60%, rgba(201,168,76,0.05) 0%, transparent 60%);
+    }
+    .hero-content {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-text h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: var(--space-md);
+      letter-spacing: -0.03em;
+    }
+    .hero-text .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-bottom: var(--space-lg);
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 420px;
+    }
+    .hero-text .description {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: var(--space-xl);
+      max-width: 440px;
+      line-height: 1.7;
+    }
+    .cta-group {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #258a50;
+      transform: translateY(-1px);
+    }
+
+    /* Phone Mockup */
+    .phone-mockup {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+    .phone-frame {
+      width: 280px;
+      height: 609px;
+      background: var(--surface);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 
+        0 50px 100px -20px rgba(0,0,0,0.6),
+        0 30px 60px -30px rgba(45,159,95,0.15);
+      position: relative;
+    }
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.06);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .phone-screen {
+      width: 100%; height: 100%;
+      padding: 0;
+      background: #000;
+    }
+    .phone-screen img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 28px;
+    }
+
+    /* Section spacing */
+    .section {
+      padding: var(--space-3xl) var(--space-md);
+    }
+    .section-header {
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto var(--space-2xl);
+    }
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+      letter-spacing: -0.02em;
+    }
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* Features - Asymmetric grid */
+    .features {
+      background: var(--surface);
+    }
+    .features-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-md);
+    }
+    .feature-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: var(--space-lg);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      grid-column: span 4;
+    }
+    .feature-card:hover {
+      border-color: rgba(45,159,95,0.2);
+      transform: translateY(-2px);
+    }
+    .feature-card:nth-child(1) { grid-column: span 6; }
+    .feature-card:nth-child(2) { grid-column: span 6; }
+    .feature-card:nth-child(3) { grid-column: span 4; }
+    .feature-card:nth-child(4) { grid-column: span 4; }
+    .feature-card:nth-child(5) { grid-column: span 4; }
+    .feature-card:nth-child(6) { grid-column: span 4; }
+    
+    .feature-icon {
+      width: 40px; height: 40px;
+      background: rgba(45,159,95,0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: var(--space-md);
+    }
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    /* Download */
+    .download {
+      text-align: center;
+      position: relative;
+    }
+    .download::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 1px; height: var(--space-xl);
+      background: linear-gradient(to bottom, transparent, var(--border));
+    }
+    .download-content {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .download h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+    .download p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: var(--space-xl);
+    }
+    .app-store-badge {
+      display: inline-block;
+      transition: transform 0.2s;
+      opacity: 0.7;
+      pointer-events: none;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .requirements {
+      margin-top: var(--space-lg);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Footer */
+    .footer {
+      padding: var(--space-xl) var(--space-md);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .footer p {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+      list-style: none;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: var(--space-xl);
+      }
+      .hero-text .subtitle,
+      .hero-text .description {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .cta-group {
+        justify-content: center;
+      }
+      .phone-mockup {
+        order: -1;
+      }
+      .phone-frame {
+        width: 240px;
+        height: 522px;
+      }
+      .feature-card,
+      .feature-card:nth-child(1),
+      .feature-card:nth-child(2),
+      .feature-card:nth-child(3),
+      .feature-card:nth-child(4),
+      .feature-card:nth-child(5),
+      .feature-card:nth-child(6) {
+        grid-column: span 12;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeInUp 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.25s; }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="logo">
+        <div class="logo-icon">♠</div>
+        <span>
+          <span class="lang-content-inline active" data-lang="zh">德州扑克训练营</span>
+          <span class="lang-content-inline" data-lang="en">Texas Hold'em Trainer</span>
+        </span>
+      </div>
+      <div class="lang-switch">
+        <button class="lang-btn active" onclick="setLang('zh')">中文</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-text animate-in">
+        <div class="lang-content active" data-lang="zh">
+          <h1>德州扑克<br>训练营</h1>
+          <p class="subtitle">从零开始，成为牌桌高手</p>
+          <p class="description">
+            专业的德州扑克训练工具，提供实时胜率计算、AI对手对战、
+            决策建议和手牌分析，帮助你快速提升牌技。
+          </p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h1>Texas Hold'em<br>Trainer</h1>
+          <p class="subtitle">From zero to poker pro</p>
+          <p class="description">
+            Professional Texas Hold'em training tool with real-time equity calculation,
+            AI opponents, decision advice and hand analysis to improve your game.
+          </p>
+        </div>
+        <div class="cta-group">
+          <a href="#download" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v8m0 0l-3-3m3 3l3-3M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+            </svg>
+            <span class="lang-content-inline active" data-lang="zh">立即下载</span>
+            <span class="lang-content-inline" data-lang="en">Download</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="phone-mockup animate-in delay-2">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <img class="lang-content active" data-lang="zh" src="screenshot.jpg" alt="德州扑克训练营">
+            <img class="lang-content" data-lang="en" src="screenshot-en.jpg" alt="Texas Hold'em Trainer">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section features" id="features">
+    <div class="section-header">
+      <div class="lang-content active" data-lang="zh">
+        <h2>核心功能</h2>
+        <p>专业的训练工具，助你快速提升牌技</p>
+      </div>
+      <div class="lang-content" data-lang="en">
+        <h2>Key Features</h2>
+        <p>Professional training tools to level up your game</p>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>实时胜率计算</h3>
+          <p>基于 Monte Carlo 算法的精确胜率估算，让你随时了解手牌强度，做出更明智的决策。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>Real-time Equity</h3>
+          <p>Precise Monte Carlo equity calculation to understand hand strength and make smarter decisions.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>AI 对手对战</h3>
+          <p>3 个智能 AI 对手，模拟真实牌局场景，支持多种难度级别，从入门到高手循序渐进。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>AI Opponents</h3>
+          <p>3 intelligent AI opponents simulating real game scenarios with multiple difficulty levels.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>智能决策建议</h3>
+          <p>根据你的位置、手牌强度和底池赔率，提供专业的弃牌、跟注、加注建议。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>Smart Advice</h3>
+          <p>Professional fold, call, and raise recommendations based on position, hand strength and pot odds.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>手牌范围速查</h3>
+          <p>内置起手牌范围表，快速查询不同位置的推荐玩法，建立正确的翻牌前策略。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>Hand Range Charts</h3>
+          <p>Built-in starting hand range charts for quick reference by position to build correct preflop strategy.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>训练记录复盘</h3>
+          <p>自动记录每手牌的决策过程，支持历史回顾和错误分析，从错误中学习进步。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>Session Review</h3>
+          <p>Automatic decision tracking with history review and mistake analysis to learn from errors.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="lang-content active" data-lang="zh">
+          <h3>双模式训练</h3>
+          <p>训练模式专注技巧提升，游戏模式体验真实对战，满足不同学习需求。</p>
+        </div>
+        <div class="lang-content" data-lang="en">
+          <h3>Dual Mode</h3>
+          <p>Training mode for skill improvement and Game mode for real battle experience.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Section -->
+  <section class="section download" id="download">
+    <div class="download-content">
+      <div class="lang-content active" data-lang="zh">
+        <h2>即将推出</h2>
+        <p>App Store 上线后第一时间通知你</p>
+      </div>
+      <div class="lang-content" data-lang="en">
+        <h2>Coming Soon</h2>
+        <p>Get notified when we launch on the App Store</p>
+      </div>
+      
+      <div class="app-store-badge">
+        <svg viewBox="0 0 156 40" xmlns="http://www.w3.org/2000/svg" style="height: 48px; width: auto;">
+          <rect x="0" y="0" width="156" height="40" rx="6" ry="6" fill="#2a2a2a" fill-opacity="0.5"/>
+          
+          <text x="78" y="16" fill="#fff" fill-opacity="0.4" font-size="8" font-family="-apple-system, sans-serif" text-anchor="middle">App Store</text>
+          <text x="78" y="30" fill="#fff" fill-opacity="0.4" font-size="12" font-family="-apple-system, sans-serif" font-weight="600" text-anchor="middle">即将到来</text>
+        </svg>
+      </div>
+      
+      <div class="requirements">
+        <span class="lang-content-inline active" data-lang="zh">需要 iOS 17.0 或更高版本</span>
+        <span class="lang-content-inline" data-lang="en">Requires iOS 17.0 or later</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 GnodStudio</p>
+    <ul class="footer-links">
+      <li>
+        <a href="#">
+          <span class="lang-content-inline active" data-lang="zh">隐私政策</span>
+          <span class="lang-content-inline" data-lang="en">Privacy</span>
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <span class="lang-content-inline active" data-lang="zh">使用条款</span>
+          <span class="lang-content-inline" data-lang="en">Terms</span>
+        </a>
+      </li>
+    </ul>
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.toLowerCase().includes(lang === 'zh' ? '中' : 'EN'));
+      });
+      document.querySelectorAll('.lang-content, .lang-content-inline').forEach(el => {
+        el.classList.toggle('active', el.dataset.lang === lang);
+      });
+    }
+  </script>
+</body>
+</html>
